@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+import { featured, everything, DISCIPLINES, small } from '../lib/content.js';
+
+const stag = [0, 0.5, 1, 0.25, 0.75];
+const key = (d) => d.toLowerCase().replace(/[^a-z]+/g, '-');
+const preview = everything.map((p) => ({ t: p.title, d: p.discipline, y: p.year, s: p.summary, img: small(p.thumb) }));
+const first = preview[0];
+---
+<Base description="Creative technologist and experiential designer in New York, building interactive installations, real-time systems and spatial experiences.">
+  <div class="intro">
+    <h1>Creative technologist and experiential designer building interactive installations, real-time systems and spatial experiences.</h1>
+    <p class="mono mute">Recent work: Spotify × Depop, Replit Vibecon and Kilian Paris, with MATTE Projects</p>
+  </div>
+
+  <section aria-labelledby="work">
+    <div class="sh">
+      <h2 id="work">Selected work <span>{featured.length}</span></h2>
+      <div class="tg" role="group" aria-label="Selected work view"><button id="vGrid" aria-pressed="true">Grid</button><button id="vList" aria-pressed="false">List</button></div>
+    </div>
+    <div class="feat" id="feat">
+      {featured.map((p, i) => (
+        <a class="card" href={`/${p.slug}/`}>
+          <div class="fig">
+            <img src={small(p.thumb)} alt={p.title} width="900" height="600" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
+            {p.loop && (p.loopTiles
+              ? <div class="lp tiles" aria-hidden="true">{Array.from({ length: p.loopTiles }, (_, k) => <div><video muted loop playsinline preload="none" src={p.loop} data-o={k / p.loopTiles}></video></div>)}</div>
+              : <video class="lp" muted loop playsinline preload="none" src={p.loop} aria-hidden="true"></video>)}
+          </div>
+          <div class="cap">
+            <span class="t">{p.title}</span>
+            <span class="mono mute">{p.label ?? p.discipline}</span>
+            {p.line && <span class="m mono mute">{p.line}</span>}
+          </div>
+        </a>
+      ))}
+    </div>
+    <div class="flist" id="flist">
+      {featured.map((p) => (
+        <a href={`/${p.slug}/`}><span><span class="tt">{p.title}</span><sup>{p.client ? `${p.client} · ` : ''}{p.year}</sup></span><span class="mono mute">{p.label ?? p.discipline}</span></a>
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="archive">
+    <div class="sh">
+      <h2 id="archive">Archive <span id="count">{everything.length}</span></h2>
+      <div class="tg flt" role="group" aria-label="Filter by discipline" id="filters">
+        <button data-f="all" aria-pressed="true">All</button>
+        {DISCIPLINES.map((d) => <button data-f={key(d)} aria-pressed="false">{d}</button>)}
+      </div>
+      <div class="tg" role="group" aria-label="Archive view"><button id="aDrawer" aria-pressed="true">Drawer</button><button id="aList" aria-pressed="false">List</button></div>
+    </div>
+    <div class="arch">
+      <ul class="drawer" id="drawer">
+        {everything.map((p, i) => (
+          <li data-d={key(p.discipline)}><a class="tab" href={`/${p.slug}/`} data-i={i} style={`--s:${stag[i % stag.length]}`}><span>{p.title}</span><span class="mono mute">{p.year}</span></a></li>
+        ))}
+      </ul>
+      <aside class="pv" aria-live="polite">
+        <div class="fig"><img id="pvImg" src={first.img} alt={first.t} loading="lazy" /></div>
+        <div class="meta mono mute"><span id="pvDisc">{first.d}</span><span id="pvYear">{first.y}</span></div>
+        <h3 id="pvTitle">{first.t}</h3>
+        <p id="pvSum">{first.s}</p>
+      </aside>
+    </div>
+    <div class="ledger">
+      <table>
+        <thead><tr><th>Project</th><th>Discipline</th><th>Year</th><th>Preview</th></tr></thead>
+        <tbody id="ledger">
+          {everything.map((p) => (
+            <tr data-d={key(p.discipline)}><td><a href={`/${p.slug}/`}>{p.title}</a></td><td class="mono mute">{p.discipline}</td><td class="mono mute">{p.year}</td><td><img loading="lazy" decoding="async" src={small(p.thumb)} alt="" /></td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <script type="application/json" id="pvData" set:html={JSON.stringify(preview)} />
+</Base>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const P = JSON.parse($('pvData').textContent);
+
+  // Archive preview panel follows the hovered / focused drawer tab
+  const show = (i) => { const p = P[i]; $('pvImg').src = p.img; $('pvImg').alt = p.t; $('pvTitle').textContent = p.t; $('pvSum').textContent = p.s; $('pvDisc').textContent = p.d; $('pvYear').textContent = p.y; };
+  const pick = (e) => { const t = e.target.closest('.tab'); if (t) show(+t.dataset.i); };
+  $('drawer').addEventListener('mouseover', pick);
+  $('drawer').addEventListener('focusin', pick);
+
+  // Discipline filters
+  $('filters').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const f = b.dataset.f;
+    $('filters').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll('#drawer li,#ledger tr').forEach((r) => r.classList.toggle('hide', !(f === 'all' || r.dataset.d === f)));
+    const vis = [...document.querySelectorAll('#drawer li')].map((li, i) => (li.classList.contains('hide') ? -1 : i)).filter((i) => i >= 0);
+    $('count').textContent = String(vis.length);
+    if (vis.length) show(vis[0]);
+  });
+
+  // Grid / List and Drawer / List toggles (remembered for the visit)
+  const seg = (a, b, cls, on) => a.addEventListener('click', () => {
+    a.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-pressed', 'false');
+    document.body.classList.toggle(cls, on); sessionStorage.setItem(cls, on ? '1' : '');
+  });
+  seg($('vGrid'), $('vList'), 'listmode', false); seg($('vList'), $('vGrid'), 'listmode', true);
+  seg($('aDrawer'), $('aList'), 'ledgermode', false); seg($('aList'), $('aDrawer'), 'ledgermode', true);
+  if (sessionStorage.getItem('listmode')) $('vList').click();
+  if (sessionStorage.getItem('ledgermode')) $('aList').click();
+
+  // Hover loops on work cards: desktop pointers only, never with reduced motion
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('#feat .card').forEach((c) => {
+      const vs = [...c.querySelectorAll('video')]; if (!vs.length) return;
+      const on = () => {
+        c.classList.add('playing');
+        vs.forEach((v) => {
+          const go = () => { if (v.dataset.o && !v.dataset.s) { v.currentTime = (v.duration || 0) * +v.dataset.o; v.dataset.s = '1'; } v.play().catch(() => {}); };
+          if (v.readyState > 0) go(); else { v.preload = 'auto'; v.addEventListener('loadedmetadata', go, { once: true }); v.load(); }
+        });
+      };
+      const off = () => { c.classList.remove('playing'); vs.forEach((v) => v.pause()); };
+      c.addEventListener('mouseenter', on); c.addEventListener('mouseleave', off);
+      c.addEventListener('focus', on); c.addEventListener('blur', off);
+    });
+  }
+</script>

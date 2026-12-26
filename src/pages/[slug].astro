@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import { featured, archive, neighbours } from '../lib/content.js';
+
+export function getStaticPaths() {
+  return [...featured, ...archive].map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props;
+const { prev, next, index, total } = neighbours(p);
+const isArchive = p.kind === 'archive';
+const kicker = isArchive ? `Archive · ${p.year}` : `Selected work · ${index} of ${total}`;
+---
+<Base title={p.title} description={p.summary} image={p.thumb}>
+  <article class:list={['pj', { arc: isArchive }]} aria-label={p.heading ?? p.title}>
+    <div class="ph">
+      <div><p class="mono mute" style="margin:0 0 20px">{kicker}</p><h1>{p.heading ?? p.title}</h1></div>
+      {p.lede && <p class="lede" set:html={p.lede} />}
+    </div>
+    <dl class:list={['spec', p.specClass]}>
+      {p.spec.map(([k, v]) => <div><dt>{k}</dt><dd set:html={v} /></div>)}
+    </dl>
+    <Fragment set:html={p.body} />
+    <nav class="pn" aria-label={isArchive ? 'Archive navigation' : 'Project navigation'}>
+      <a href={`/${prev.slug}/`}>← {prev.title}</a>
+      <a href={isArchive ? '/#archive' : '/#work'}>{isArchive ? 'Back to archive' : 'Back to work'}</a>
+      <a href={`/${next.slug}/`}>{next.title} →</a>
+    </nav>
+  </article>
+</Base>

@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import body from '../content/pages/about.html?raw';
+---
+<Base title="About" description="Reto Chen is a creative technologist and experiential designer in New York, connecting creative direction, code and experiential production.">
+  <article class="pj" aria-label="About and contact">
+    <div class="ph">
+      <div><p class="mono mute" style="margin:0 0 20px">About</p><h1>Reto Chen</h1></div>
+    </div>
+    <Fragment set:html={body} />
+    <nav class="pn" aria-label="Page navigation"><a href="/#work">← Selected work</a><a href="/#archive">Archive →</a></nav>
+  </article>
+</Base>
