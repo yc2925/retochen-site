@@ -1,0 +1,10 @@
+// Cloudflare settings: serve the built site in dist/ as static files.
+{
+  "name": "retochen",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
