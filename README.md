@@ -59,8 +59,7 @@ swift scripts/transcode.swift <in.mp4|in.gif> public/media/<folder>/<name>.mp4 1
 - [x] Films moved to YouTube (unlisted), shown with a click-to-play still (nothing loads from YouTube until pressed).
 - [ ] Connect this GitHub repo to Cloudflare Pages: build command `npm run build`, output folder `dist`.
       Review the `*.pages.dev` preview.
-- [ ] When approved: in Cloudflare Pages, set the environment variable `PUBLIC_LAUNCHED=true` (lets search
-      engines in) and redeploy.
+- [x] Search engines allowed: `PUBLIC_LAUNCHED=true` in `.env.production` (set it to `false` to hide the site again).
 - [ ] Domain (registered at Squarespace): add `retochen.com` to Cloudflare, turn off DNSSEC in Squarespace,
       switch Squarespace to Cloudflare’s two nameservers, then add `retochen.com` as the Pages custom domain.
       Keep any email-forwarding records. Cancel Cargo only after the new site is live on the domain.

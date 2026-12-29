@@ -8,7 +8,7 @@ const { title, description, image = '/media/about/portrait.webp', bodyClass } = 
 const fullTitle = title ? `${title} — Reto Chen` : 'Reto Chen — Creative technologist & experiential designer';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
-// Until launch, keep search engines out of the preview. Set PUBLIC_LAUNCHED=true on Netlify when the domain moves.
+// Until launch, keep search engines out of the preview. PUBLIC_LAUNCHED is set in .env.production (true since launch, Dec 2026).
 const launched = import.meta.env.PUBLIC_LAUNCHED === 'true';
 const CV = '/files/Reto-Chen-CV-2026.pdf';
 ---
