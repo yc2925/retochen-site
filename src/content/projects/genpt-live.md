@@ -7,6 +7,7 @@ year: "2025"
 label: "Real-time visuals"
 line: "Cornell Design Tech · Real-time visuals"
 thumb: "/media/cargo/L2863906813801857537907077980091-GenPT1.webp"
+loop: "/media/cargo/L2721213225367760921735743184827-2025-12-03-01-15-33-1.mp4"
 summary: "A real-time TouchDesigner tool where AI images are analysed and fed back into the model, so the visuals evolve on their own."
 lede: "A real-time TouchDesigner tool where AI-generated images are analysed and fed back into the model, so the visuals keep evolving with minimal input."
 spec:
